@@ -1,2 +1,2 @@
 # CleanUltimate
-Booster for Windows
+set latestVersion=1.4
