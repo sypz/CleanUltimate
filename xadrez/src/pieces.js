@@ -9,6 +9,16 @@ const shapes = {
   k: `<path d="M31 79C13 66 9 53 16 44c8-10 26-9 34 5 8-14 26-15 34-5 7 9 3 22-15 35z"/><path d="M45 5h10v9h10v9H55v14H45V23H35v-9h10z"/><path class="cut" d="M31 69q19-6 38 0M50 51v13"/>${base}`,
 }
 export const names = { p: 'peão', r: 'torre', n: 'cavalo', b: 'bispo', q: 'dama', k: 'rei' }
-// Pretas: bloco preto sólido com contorno branco só por fora. Brancas: o inverso.
+// As peças e as casas são <img>: o modo escuro forçado de alguns navegadores
+// (Brave, Dark Reader) repinta HTML e SVG, deixando as duas cores iguais, mas não mexe em imagens.
+// Pretas: bloco preto com contorno branco só por fora. Brancas: o inverso.
+export function markup(type, color) {
+  const [fill, cut] = color === 'w' ? ['#fff', '#000'] : ['#000', '#fff']
+  const halo = color === 'b' ? `<g stroke="#fff" stroke-width="10">${shapes[type]}</g>` : ''
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 112 112" fill="${fill}" stroke="#000" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><style>.cut{fill:none;stroke:${cut};stroke-width:5}.eye{fill:${cut};stroke:none}</style>${halo}<g>${shapes[type]}</g></svg>`
+}
+const uri = s => 'data:image/svg+xml,' + encodeURIComponent(s)
 export const svg = (type, color) =>
-  `<svg class="piece ${color}" viewBox="0 0 100 100" aria-hidden="true">${color === 'b' ? `<g class="halo">${shapes[type]}</g>` : ''}<g>${shapes[type]}</g></svg>`
+  `<img class="piece ${color}" src="${uri(markup(type, color))}" alt="" draggable="false">`
+export const tile = color =>
+  uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1" preserveAspectRatio="none"><path fill="${color}" d="M0 0h1v1H0z"/></svg>`)

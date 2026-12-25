@@ -1,5 +1,5 @@
 import { apply, at, autoEnd, canOffer, checkFlag, claimable, newGame, other, remaining, toPgn, turnOf } from './core.js'
-import { names as pieceNames, svg } from './pieces.js'
+import { names as pieceNames, svg, tile } from './pieces.js'
 import { call, watch } from './online.js'
 
 const $ = s => document.querySelector(s)
@@ -386,6 +386,7 @@ const cells = {}
 for (let r = 8; r >= 1; r--) for (const f of 'abcdefgh') {
   const b = el('button', { className: 'sq' + (('abcdefgh'.indexOf(f) + r) % 2 ? ' dark' : '') })
   b.dataset.sq = f + r
+  b.append(el('img', { className: 'tile', alt: '', draggable: false }))
   cells[f + r] = b
 }
 const squareAt = (x, y) => document.elementFromPoint(x, y)?.closest('.sq')?.dataset.sq
@@ -409,11 +410,11 @@ board.onpointermove = e => {
     const size = cells[drag.square].getBoundingClientRect().width
     drag.moving = true
     drag.size = size * 1.35
-    drag.ghost = cells[drag.square].querySelector('svg').cloneNode(true)
+    drag.ghost = cells[drag.square].querySelector('.piece').cloneNode(true)
     drag.ghost.classList.add('drag')
     drag.ghost.style.width = drag.ghost.style.height = drag.size + 'px'
     document.body.append(drag.ghost)
-    cells[drag.square].querySelector('svg').style.opacity = 0.25
+    cells[drag.square].querySelector('.piece').style.opacity = 0.25
   }
   drag.ghost.style.left = e.clientX - drag.size / 2 + 'px'
   drag.ghost.style.top = e.clientY - drag.size * 0.75 + 'px'
@@ -463,7 +464,7 @@ function draw() {
 
   for (const cell of list) {
     const s = cell.dataset.sq, pc = pieces[s], id = pc ? pc.join('') : ''
-    const old = cell.querySelector('svg')
+    const old = cell.querySelector('.piece')
     if (cell.dataset.piece !== id) {
       cell.dataset.piece = id
       old?.remove()
@@ -525,7 +526,7 @@ const SLIDE = 200
 function slide(from, to) {
   if (calm.matches) return
   const a = cells[from].getBoundingClientRect(), b = cells[to].getBoundingClientRect()
-  const piece = cells[to].querySelector('svg')
+  const piece = cells[to].querySelector('.piece')
   if (!piece || !a.width) return
   const x = a.x - b.x, y = a.y - b.y
   cells[to].style.zIndex = 2
@@ -717,9 +718,14 @@ document.querySelectorAll('[data-home]').forEach(b => (b.onclick = () => {
   if (S?.mode === 'online' && S.game?.status === 'over') store.set('room', null)
   home()
 }))
+const paintBoard = name => {
+  const [light, dark] = name === 'verde' ? ['#dfe6d3', '#55896f'] : ['#c8c8c8', '#808080']
+  for (const c of Object.values(cells)) c.querySelector('.tile').src = tile(c.classList.contains('dark') ? dark : light)
+}
 $('.hero-pieces').innerHTML = svg('n', 'w')
 function theme(name) {
   document.documentElement.dataset.theme = name
+  paintBoard(name)
   $('#theme').textContent = name === 'verde' ? 'Tema: verde' : 'Tema: preto e branco'
   $('meta[name=theme-color]').content = name === 'verde' ? '#16302b' : '#000000'
 }
