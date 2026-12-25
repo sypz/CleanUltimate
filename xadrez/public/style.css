@@ -1,7 +1,7 @@
 @font-face { font-family: Bricolage; src: url(/font.woff2) format('woff2'); font-weight: 200 800; font-display: swap }
 :root {
   --felt: #000; --felt-2: #161616; --line: #3d3d3d;
-  --light: #dedede; --dark: #787878; --ink: #fff; --soft: #a3a3a3;
+  --light: #c8c8c8; --dark: #808080; --ink: #fff; --soft: #a3a3a3;
   --sun: #fff; --on-sun: #000; --red: #fff; --mute: #7d7d7d;
   --mark: rgb(0 0 0 / .72); --halo: rgb(255 255 255 / .9);
   color-scheme: dark;
@@ -76,7 +76,6 @@ input::placeholder { color: var(--mute); text-transform: none; letter-spacing: 0
 .sq.sel::before { content: ''; inset: 0; background: #fff; box-shadow: inset 0 0 0 3px #000 }
 .sq.sel .piece { transform: translateY(-5%) scale(1.12) }
 .sq.check::before { content: ''; inset: 0; background: #000; box-shadow: inset 0 0 0 3px #fff; animation: pulse 1s ease-in-out infinite alternate }
-.sq.check .piece.b { stroke: #fff }
 .sq.to::after { content: ''; inset: 35%; border-radius: 50%; background: var(--mark); box-shadow: 0 0 0 2px var(--halo) }
 .sq.to.full::before { box-shadow: none !important }
 .sq.to.full::after { inset: 4%; background: none; border: 4px solid #000; box-shadow: 0 0 0 2px var(--halo), inset 0 0 0 2px var(--halo) }
@@ -87,11 +86,11 @@ input::placeholder { color: var(--mute); text-transform: none; letter-spacing: 0
 .sq i { color: #000 } .sq.dark i { color: #fff }
 .sq i.f { right: 3px; bottom: 3px } .sq i.r { left: 3px; top: 3px }
 .piece { position: relative; display: block; width: 100%; height: 100%; padding: 2%; overflow: visible; pointer-events: none; stroke-width: 4.5; stroke-linejoin: round; stroke-linecap: round; transition: transform .14s ease-out }
-.piece.w { stroke: #000; --cut: #000 }
-.piece.b { stroke: #000; --cut: #fff }
+.piece.w { fill: #fff; stroke: #000; --cut: #000 }
+.piece.b { fill: #000; --cut: #fff }
+.piece .halo { stroke: #fff; stroke-width: 10 }
 .piece .cut { fill: none; stroke: var(--cut); stroke-width: 5 }
 .piece .eye { fill: var(--cut); stroke: none }
-.taken .piece.b { stroke: #fff; stroke-width: 7 }
 .piece.drag { position: fixed; z-index: 10; margin: 0; filter: drop-shadow(0 14px 10px rgb(0 0 0 / .5)); transition: none }
 
 .status { min-height: 24px; text-align: center; color: var(--soft); padding: 4px 14px 0 }

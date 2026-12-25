@@ -1,7 +1,7 @@
 // Peças desenhadas para este app (viewBox 0 0 100 100). "cut" são os detalhes na cor oposta.
 const base = '<path d="M17 93v-6q0-7 8-8h50q8 1 8 8v6z"/>'
 const shapes = {
-  p: `<path d="M41 58h18c1 10 8 15 11 21H30c3-6 10-11 11-21z"/><path d="M34 52h32v7H34z"/><circle cx="50" cy="40" r="13.5"/>${base}`,
+  p: `<path d="M39 54h22c1 11 9 17 13 25H26c4-8 12-14 13-25z"/><path d="M31 47h38v8H31z"/><circle cx="50" cy="33" r="15.5"/>${base}`,
   r: `<path d="M33 40h34l4 39H29z"/><path d="M22 12h14v9h8v-9h12v9h8v-9h14v21l-9 9H31l-9-9z"/><path class="cut" d="M35 42h30M33 68h34"/>${base}`,
   n: `<path d="M28 79c-1-16 17-21 18-34-6 5-12 5-17 11-4 6-12 4-14-3-1-5 1-8 4-12l14-21 1-14 13 9c23 2 36 21 34 45 0 8-1 14-3 19z"/><path class="cut" d="M58 24c11 7 16 20 14 38"/><circle class="eye" cx="38" cy="32" r="4"/>${base}`,
   b: `<path d="M40 66h20c1 6 5 9 9 13H31c4-4 8-7 9-13z"/><path d="M50 16c15 11 22 21 22 31 0 8-5 13-9 15H37c-4-2-9-7-9-15 0-10 7-20 22-31z"/><path d="M33 61h34v7H33z"/><circle cx="50" cy="11" r="6"/><path class="cut" d="M59 27L48 45"/>${base}`,
@@ -9,5 +9,6 @@ const shapes = {
   k: `<path d="M31 79C13 66 9 53 16 44c8-10 26-9 34 5 8-14 26-15 34-5 7 9 3 22-15 35z"/><path d="M45 5h10v9h10v9H55v14H45V23H35v-9h10z"/><path class="cut" d="M31 69q19-6 38 0M50 51v13"/>${base}`,
 }
 export const names = { p: 'peão', r: 'torre', n: 'cavalo', b: 'bispo', q: 'dama', k: 'rei' }
+// Pretas: bloco preto sólido com contorno branco só por fora. Brancas: o inverso.
 export const svg = (type, color) =>
-  `<svg class="piece ${color}" viewBox="0 0 100 100" fill="url(#g${color})" aria-hidden="true">${shapes[type]}</svg>`
+  `<svg class="piece ${color}" viewBox="0 0 100 100" aria-hidden="true">${color === 'b' ? `<g class="halo">${shapes[type]}</g>` : ''}<g>${shapes[type]}</g></svg>`
