@@ -1,4 +1,4 @@
-import { handle } from 'rooms'
+import { handle } from './rooms.js'
 
 const URL_ = Deno.env.get('SUPABASE_URL')!
 const SECRET = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!

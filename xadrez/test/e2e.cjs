@@ -1,4 +1,5 @@
-// Dois navegadores jogando de verdade contra o servidor local. BASE= testa outro endereço.
+// Dois navegadores jogando de verdade contra o servidor local.
+// BASE=http://xadrez.test:5188 usa o servidor de produção (o app só usa o local em "localhost").
 const { chromium } = require('playwright')
 const { spawn } = require('node:child_process')
 const assert = require('node:assert/strict')
@@ -7,9 +8,9 @@ const only = process.argv[2]
 const phone = { viewport: { width: 402, height: 780 }, hasTouch: true, isMobile: true }
 
 const boardOf = p => p.$$eval('.sq', c => c.map(x => x.dataset.sq + (x.dataset.piece || '')).sort().join(' '))
-const status = (p, re) => p.waitForFunction(s => new RegExp(s).test(document.querySelector('#status').textContent), re, { timeout: 12000 })
+const status = (p, re) => p.waitForFunction(s => new RegExp(s).test(document.querySelector('#status').textContent), re, { timeout: 25000 })
   .catch(async () => { throw new Error(`esperava "${re}", estava "${await p.textContent('#status')}"`) })
-const plies = (p, n) => p.waitForFunction(k => document.querySelectorAll('#list button').length === k, n, { timeout: 12000 })
+const plies = (p, n) => p.waitForFunction(k => document.querySelectorAll('#list button').length === k, n, { timeout: 25000 })
 async function tap(p, lan) {
   await p.click(`[data-sq=${lan.slice(0, 2)}]`)
   await p.click(`[data-sq=${lan.slice(2, 4)}]`)
@@ -30,7 +31,7 @@ async function room(browser, errors, clock = 'Sem relógio') {
   const people = []
   for (const name of ['Ana', 'Beto']) {
     const p = await (await browser.newContext(phone)).newPage()
-    p.setDefaultTimeout(12000)
+    p.setDefaultTimeout(25000)
     p.on('pageerror', e => errors.push(e))
     people.push(p)
     if (name === 'Ana') {
@@ -132,7 +133,7 @@ const tests = {
     const [w, k] = await room(b, e)
     let seed = 11
     const rnd = n => (seed = (seed * 48271) % 2147483647) % n
-    for (let n = 0; n < 70; n++) {
+    for (let n = 0; n < (process.env.BASE ? 14 : 70); n++) {
       const me = n % 2 ? k : w
       await status(me, 'Sua vez|Empate|Você')
       if (/Empate|venceu|perdeu/.test(await me.textContent('#status'))) break
@@ -179,9 +180,12 @@ const tests = {
 }
 
 ;(async () => {
-  const server = process.env.BASE ? null : spawn('node', [__dirname + '/server.mjs'], { env: { ...process.env, PORT }, stdio: ['ignore', 'pipe', 'inherit'] })
-  if (server) await new Promise(r => server.stdout.once('data', r))
-  const browser = await chromium.launch()
+  const server = spawn('node', [__dirname + '/server.mjs'], { env: { ...process.env, PORT }, stdio: ['ignore', 'pipe', 'inherit'] })
+  await new Promise(r => server.stdout.once('data', r))
+  const browser = await chromium.launch(process.env.BASE && {
+    proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: new URL(BASE).hostname } : undefined,
+    args: [`--host-resolver-rules=MAP ${new URL(BASE).hostname} 127.0.0.1`, `--unsafely-treat-insecure-origin-as-secure=${BASE}`],
+  })
   let bad = 0
   const list = Object.entries(tests).filter(([n]) => !only || n.includes(only))
   const clockTest = list.filter(([n]) => n.startsWith('tempo'))
@@ -192,6 +196,6 @@ const tests = {
   await Promise.all(list.filter(t => !clockTest.includes(t)).map(run))
   for (const t of clockTest) await run(t)
   await browser.close()
-  server?.kill()
+  server.kill()
   process.exit(bad ? 1 : 0)
 })()

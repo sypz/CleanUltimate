@@ -8,5 +8,4 @@ PWA de xadrez: salas online por link, contra o computador e dois no mesmo celula
 - `npm run dev`: abre em http://localhost:5173 com salas em memória.
 - `npm test`, `npm run e2e` (Playwright) e `node test/fuzz.mjs 200 | python3 test/fuzz.py` (`pip install chess`).
 
-A função importa `rooms.js`/`core.js` deste repositório por commit fixo. Mudou algum deles? Atualize o commit em
-`supabase/functions/room/deno.json` e publique a função de novo.
+Ao mudar `core.js` ou `rooms.js`, publique também a função `room` (index.ts, deno.json e os dois arquivos lado a lado).
