@@ -1,9 +1,15 @@
 @font-face { font-family: Bricolage; src: url(/font.woff2) format('woff2'); font-weight: 200 800; font-display: swap }
 :root {
+  --felt: #000; --felt-2: #161616; --line: #3d3d3d;
+  --light: #dedede; --dark: #787878; --ink: #fff; --soft: #a3a3a3;
+  --sun: #fff; --on-sun: #000; --red: #fff; --mute: #7d7d7d;
+  --mark: rgb(0 0 0 / .72); --halo: rgb(255 255 255 / .9);
+  color-scheme: dark;
+}
+[data-theme=verde] {
   --felt: #16302b; --felt-2: #21433b; --line: #3a6156;
   --light: #dfe6d3; --dark: #55896f; --ink: #f1f5ea; --soft: #a9c2b4;
-  --sun: #f6bd3f; --red: #ff7a5c;
-  color-scheme: dark;
+  --sun: #f6bd3f; --on-sun: #2a2003; --red: #ff7a5c; --mute: #86a496;
 }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent }
 [hidden] { display: none !important }
@@ -20,19 +26,20 @@ button:disabled { opacity: .4; cursor: default }
 }
 h1 { font-size: clamp(64px, 21vw, 96px); font-weight: 800; line-height: .85; letter-spacing: -.055em }
 h2 { font-size: 28px; font-weight: 750; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere }
-.hero { padding: 6vh 0 10px }
-.hero-pieces { display: grid; grid-template-columns: repeat(6, 1fr); margin: 0 0 22px; border-radius: 6px; overflow: hidden }
-.hero-pieces span { aspect-ratio: 1; background: var(--dark) }
-.hero-pieces span:nth-child(odd) { background: var(--light) }
+.hero { position: relative; margin: calc(-16px - env(safe-area-inset-top)) -20px 0; height: 46vh; min-height: 270px; overflow: hidden; display: flex; align-items: flex-end; padding: 0 20px 14px; isolation: isolate }
+.hero-pieces { position: absolute; inset: 0; z-index: -1; -webkit-mask: linear-gradient(#000 45%, transparent 92%); mask: linear-gradient(#000 45%, transparent 92%) }
+.hero-pieces .piece { position: absolute; width: 128%; height: auto; left: 12%; top: 7%; stroke: none }
+.hero-pieces::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, #000 30%, rgb(0 0 0 / .25) 46%, rgb(0 0 0 / 0) 50%, rgb(0 0 0 / .55) 60%, rgb(0 0 0 / .85) 75%); background-size: 260% 100%; animation: sweep 9s ease-in-out infinite alternate }
+[data-theme=verde] .hero-pieces::after { background-image: linear-gradient(105deg, var(--felt) 30%, transparent 50%, rgb(22 48 43 / .8) 70%) }
 .btn { min-height: 52px; padding: 10px 18px; border-radius: 12px; background: var(--felt-2); font-weight: 650; line-height: 1.2 }
 .btn:active { background: var(--line) }
-.btn.primary { background: var(--sun); color: #2a2003 }
-.btn.primary:active { background: #dba32a }
+.btn.primary { background: var(--sun); color: var(--on-sun) }
+.btn.primary:active { opacity: .8 }
 .btn.danger { color: var(--red) }
 .btn.quiet { background: none; color: var(--soft) }
 .field { display: grid; gap: 6px; font-size: 14px; color: var(--soft) }
 input:not([type=radio]) { width: 100%; min-height: 52px; font-size: 17px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--ink); -webkit-user-select: text; user-select: text }
-input::placeholder { color: #86a496; text-transform: none; letter-spacing: 0 }
+input::placeholder { color: var(--mute); text-transform: none; letter-spacing: 0 }
 .join { display: grid; grid-template-columns: 1fr auto; gap: 10px }
 #code { text-transform: uppercase; letter-spacing: .12em }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
@@ -53,33 +60,39 @@ input::placeholder { color: #86a496; text-transform: none; letter-spacing: 0 }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); flex: none }
 .player.turn .dot { background: var(--sun) }
 .taken { display: flex; align-items: center; flex: 1; min-width: 0; font-size: 13px; color: var(--soft) }
-.taken svg { width: 17px; height: 17px; margin-right: -7px; flex: none }
+.taken .piece { width: 24px; height: 24px; margin-right: -9px; padding: 0; flex: none }
 .taken em { font-style: normal; margin-left: 12px }
 .player time { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 2px 10px; border-radius: 8px; background: var(--felt-2); color: var(--soft) }
 .player time:empty { display: none }
 .player.turn time { background: var(--ink); color: var(--felt) }
-.player.turn time.low { background: var(--red); color: #2b0a02 }
+.player.turn time.low { background: var(--red); color: #000; animation: blink 1s steps(2, jump-none) infinite }
 
 #board { width: min(100%, calc(100dvh - 330px)); min-width: min(100%, 280px); margin: 0 auto; aspect-ratio: 1; display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr); touch-action: none; position: relative }
 .sq { position: relative; padding: 0; background: var(--light); min-width: 0; min-height: 0; touch-action: none; color: var(--dark) }
 .sq.dark { background: var(--dark); color: var(--light) }
 .sq:focus-visible { outline-offset: -3px; z-index: 1 }
-.sq.last::before { content: ''; position: absolute; inset: 0; background: rgb(246 189 63 / .48) }
-.sq.sel::before { content: ''; position: absolute; inset: 0; background: rgb(246 189 63 / .85) }
-.sq.check::before { content: ''; position: absolute; inset: 0; background: radial-gradient(#ff4a28, rgb(255 74 40 / .1) 72%) }
-.sq.to::after { content: ''; position: absolute; inset: 36%; border-radius: 50%; background: rgb(16 38 33 / .42); pointer-events: none }
-.sq.to.full::after { inset: 3%; background: none; border: 5px solid rgb(16 38 33 / .42) }
+.sq::before, .sq::after { position: absolute; pointer-events: none }
+.sq.last::before { content: ''; inset: 0; box-shadow: inset 0 0 0 3px #000 }
+.sq.sel::before { content: ''; inset: 0; background: #fff; box-shadow: inset 0 0 0 3px #000 }
+.sq.sel .piece { transform: translateY(-5%) scale(1.12) }
+.sq.check::before { content: ''; inset: 0; background: #000; box-shadow: inset 0 0 0 3px #fff; animation: pulse 1s ease-in-out infinite alternate }
+.sq.check .piece.b { stroke: #fff }
+.sq.to::after { content: ''; inset: 35%; border-radius: 50%; background: var(--mark); box-shadow: 0 0 0 2px var(--halo) }
+.sq.to.full::before { box-shadow: none !important }
+.sq.to.full::after { inset: 4%; background: none; border: 4px solid #000; box-shadow: 0 0 0 2px var(--halo), inset 0 0 0 2px var(--halo) }
+[data-theme=verde] .sq.last::before { background: rgb(246 189 63 / .48); box-shadow: none }
+[data-theme=verde] .sq.sel::before { background: rgb(246 189 63 / .85); box-shadow: none }
+[data-theme=verde] .sq.check::before { background: radial-gradient(#ff4a28, rgb(255 74 40 / .1) 72%); box-shadow: none }
 .sq i { position: absolute; font: 700 10px/1 Bricolage, sans-serif; pointer-events: none }
+.sq i { color: #000 } .sq.dark i { color: #fff }
 .sq i.f { right: 3px; bottom: 3px } .sq i.r { left: 3px; top: 3px }
-.piece { position: relative; display: block; width: 100%; height: 100%; pointer-events: none; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round }
-.piece.w { fill: #fdfdf7; stroke: #22302b }
-.piece.b { fill: #26312d; stroke: #0d1512 }
-.piece.b path, .piece.b circle { stroke: #0d1512 }
-.piece .eye { stroke: none } .piece.w .eye { fill: #22302b } .piece.b .eye { fill: #dfe6d3 }
-.piece .cut { fill: none } .piece.b .cut { stroke: #dfe6d3 }
-.taken .piece.b, .hero-pieces .piece.b { stroke: #8fb3a2 }
-.taken .piece.b path, .taken .piece.b circle { stroke: #8fb3a2 }
-.piece.drag { position: fixed; z-index: 10; margin: 0 }
+.piece { position: relative; display: block; width: 100%; height: 100%; padding: 2%; overflow: visible; pointer-events: none; stroke-width: 4.5; stroke-linejoin: round; stroke-linecap: round; transition: transform .14s ease-out }
+.piece.w { stroke: #000; --cut: #000 }
+.piece.b { stroke: #000; --cut: #fff }
+.piece .cut { fill: none; stroke: var(--cut); stroke-width: 5 }
+.piece .eye { fill: var(--cut); stroke: none }
+.taken .piece.b { stroke: #fff; stroke-width: 7 }
+.piece.drag { position: fixed; z-index: 10; margin: 0; filter: drop-shadow(0 14px 10px rgb(0 0 0 / .5)); transition: none }
 
 .status { min-height: 24px; text-align: center; color: var(--soft); padding: 4px 14px 0 }
 #status { font-weight: 650; color: var(--ink) }
@@ -89,7 +102,7 @@ input::placeholder { color: #86a496; text-transform: none; letter-spacing: 0 }
 .moves button { min-height: 44px }
 #prev, #next { font-size: 28px }
 #list { list-style: none; padding: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; font-size: 15px; font-variant-numeric: tabular-nums; touch-action: pan-x }
-#list li { display: flex; align-items: center; flex: none; color: #86a496 }
+#list li { display: flex; align-items: center; flex: none; color: var(--mute) }
 #list button { padding: 0 7px; border-radius: 6px; color: var(--ink) }
 #list button[aria-current] { color: var(--sun); font-weight: 750 }
 
@@ -109,3 +122,10 @@ fieldset label:has(:checked) { background: var(--ink); color: var(--felt) }
 fieldset label:has(:focus-visible) { outline: 3px solid var(--sun); outline-offset: 2px }
 #toast { position: fixed; left: 50%; translate: -50% 0; bottom: calc(env(safe-area-inset-bottom) + 20px); width: max-content; max-width: calc(100% - 40px); background: var(--ink); color: var(--felt); padding: 12px 18px; border-radius: 12px; font-weight: 650; z-index: 20 }
 @media (min-width: 700px) { dialog { margin: auto; border-radius: 20px } }
+
+.spark { position: fixed; z-index: 9; pointer-events: none }
+#theme { margin-top: auto }
+@keyframes sweep { from { background-position: 100% 0 } to { background-position: 15% 0 } }
+@keyframes pulse { from { opacity: .45 } to { opacity: 1 } }
+@keyframes blink { from { opacity: 1 } to { opacity: .55 } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important } .hero-pieces::after { background-position: 50% 0 } }

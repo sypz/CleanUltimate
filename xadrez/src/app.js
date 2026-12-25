@@ -519,14 +519,52 @@ function draw() {
   tickClock()
 }
 
+// ---------- Efeitos ----------
+const calm = matchMedia('(prefers-reduced-motion: reduce)')
+const SLIDE = 200
 function slide(from, to) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (calm.matches) return
   const a = cells[from].getBoundingClientRect(), b = cells[to].getBoundingClientRect()
   const piece = cells[to].querySelector('svg')
   if (!piece || !a.width) return
+  const x = a.x - b.x, y = a.y - b.y
   cells[to].style.zIndex = 2
-  piece.animate([{ transform: `translate(${a.x - b.x}px,${a.y - b.y}px)` }, { transform: 'none' }], { duration: 160, easing: 'ease-out' })
-    .finished.catch(() => {}).then(() => (cells[to].style.zIndex = ''))
+  piece.animate([
+    { transform: `translate(${x}px,${y}px) scale(1)` },
+    { transform: `translate(${x / 2}px,${y / 2}px) scale(1.18)` },
+    { transform: 'none' },
+  ], { duration: SLIDE, easing: 'ease-in-out' }).finished.catch(() => {}).then(() => (cells[to].style.zIndex = ''))
+}
+function spark(style, frames, options) {
+  const e = el('div', { className: 'spark' })
+  Object.assign(e.style, style)
+  document.body.append(e)
+  e.animate(frames, { fill: 'both', ...options }).finished.catch(() => {}).then(() => e.remove())
+}
+/** Peça pousando: onda; captura: a peça se desfaz em estilhaços. */
+function impact(square, captured, delay) {
+  if (calm.matches) return
+  const r = cells[square].getBoundingClientRect(), n = r.width
+  if (!n) return
+  spark({ left: r.x + 'px', top: r.y + 'px', width: n + 'px', height: n + 'px', borderRadius: '50%', border: '2px solid #fff' },
+    [{ transform: 'scale(.6)', opacity: 0.9 }, { transform: `scale(${captured ? 2.4 : 1.6})`, opacity: 0 }], { duration: captured ? 480 : 320, delay, easing: 'ease-out' })
+  if (!captured) return
+  for (let i = 0; i < 20; i++) {
+    const s = 5 + Math.random() * n * 0.2, a = Math.random() * 7, d = n * (0.6 + Math.random() * 1.1)
+    spark({ left: r.x + n / 2 + 'px', top: r.y + n / 2 + 'px', width: s + 'px', height: s + 'px', background: i % 2 ? '#fff' : '#000', outline: '1px solid ' + (i % 2 ? '#000' : '#fff') },
+      [{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + n * 0.4}px) rotate(${a * 90}deg) scale(.3)`, opacity: 0 }],
+      { duration: 420 + Math.random() * 280, delay, easing: 'cubic-bezier(.1,.7,.4,1)' })
+  }
+}
+/** Onda que percorre o tabuleiro a partir de uma casa. */
+function wave(origin, frames, step, duration) {
+  if (calm.matches) return
+  const xy = s => ['abcdefgh'.indexOf(s[0]), +s[1]]
+  const [x, y] = xy(origin)
+  for (const [s, cell] of Object.entries(cells)) {
+    const [cx, cy] = xy(s)
+    cell.animate(frames, { duration, delay: Math.hypot(cx - x, cy - y) * step, easing: 'ease-out', fill: 'backwards' })
+  }
 }
 
 function go(n) {
@@ -622,7 +660,16 @@ function update(game) {
   if (!old || old.moves.length !== game.moves.length || ended) { view = null; sel = null; if (drag?.moving) endDrag() }
   if (ended) asking?.(null)
   if (S.mode !== 'online') store.set('local', game.status === 'over' ? null : { mode: S.mode, me: S.me, level: S.level, names: S.names, game })
+  const landed = shown === null // arrastada: já está na casa
   draw()
+  const last = at(game.moves).entries.at(-1)
+  if (!old && !game.moves.length) wave('a1', [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'none' }], 32, 260)
+  if (news) impact(last.to, last.captured, landed ? 0 : SLIDE - 40)
+  if (ended) {
+    const loser = 'k' + (game.result.winner ? other(game.result.winner) : 'w')
+    const king = Object.values(cells).find(c => c.dataset.piece === loser)
+    wave(king.dataset.sq, [{ filter: 'invert(0)' }, { filter: 'invert(1)', offset: 0.1 }, { filter: 'invert(1)', offset: 0.7 }, { filter: 'invert(0)' }], 80, 480)
+  }
   if (ended) beep(330, 0.35)
   else if (news) beep(at(game.moves).entries.at(-1).captured ? 220 : 180)
 }
@@ -670,7 +717,18 @@ document.querySelectorAll('[data-home]').forEach(b => (b.onclick = () => {
   if (S?.mode === 'online' && S.game?.status === 'over') store.set('room', null)
   home()
 }))
-$('.hero-pieces').innerHTML = ['r', 'n', 'b', 'q', 'k', 'p'].map((t, i) => `<span>${svg(t, i % 2 ? 'w' : 'b')}</span>`).join('')
+$('.hero-pieces').innerHTML = svg('n', 'w')
+function theme(name) {
+  document.documentElement.dataset.theme = name
+  $('#theme').textContent = name === 'verde' ? 'Tema: verde' : 'Tema: preto e branco'
+  $('meta[name=theme-color]').content = name === 'verde' ? '#16302b' : '#000000'
+}
+theme(store.get('theme') || 'pb')
+$('#theme').onclick = () => {
+  const name = document.documentElement.dataset.theme === 'verde' ? 'pb' : 'verde'
+  store.set('theme', name)
+  theme(name)
+}
 $('#install').hidden = !/iPhone|iPad/.test(navigator.userAgent) || navigator.standalone === true
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {})
 const invite = new URLSearchParams(location.search).get('sala')

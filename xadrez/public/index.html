@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Xadrez</title>
 <meta name="description" content="Jogue xadrez com um amigo por link, contra o computador ou no mesmo celular.">
-<meta name="theme-color" content="#16302b">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Xadrez">
@@ -17,6 +17,10 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#c9c9c9"/></linearGradient>
+  <linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4a4a"/><stop offset=".5" stop-color="#0c0c0c"/></linearGradient>
+</defs></svg>
 <main id="home" class="screen" hidden>
   <header class="hero"><div class="hero-pieces" aria-hidden="true"></div><h1>Xadrez</h1></header>
   <button id="resume" class="row resume" hidden></button>
@@ -30,6 +34,7 @@
     <button id="vs-ai" class="btn">Contra o computador</button>
     <button id="vs-local" class="btn">Dois no mesmo celular</button>
   </div>
+  <button id="theme" class="back"></button>
   <p id="install" class="hint" hidden>Para instalar no iPhone: abra no Safari, toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>.</p>
 </main>
 

@@ -1,13 +1,13 @@
-// Peças desenhadas para este app (viewBox 0 0 100 100).
-const base = '<path d="M22 90h56v-7q0-6-8-7H30q-8 1-8 7z"/>'
+// Peças desenhadas para este app (viewBox 0 0 100 100). "cut" são os detalhes na cor oposta.
+const base = '<path d="M17 93v-6q0-7 8-8h50q8 1 8 8v6z"/>'
 const shapes = {
-  p: `<path d="M34 77c2-12 9-17 10-28h12c1 11 8 16 10 28z"/><path d="M36 50h28v-5H36z"/><circle cx="50" cy="32" r="14"/>${base}`,
-  r: `<path d="M31 77l4-36h30l4 36z"/><path d="M27 41V18h11v8h7v-8h10v8h7v-8h11v23z"/>${base}`,
-  n: `<path d="M30 77c0-14 15-19 16-32-6 5-13 5-17 11-3 5-10 3-12-3-1-4 1-7 4-11l12-19 2-13 11 9c20 2 31 17 29 37 0 9-1 15-2 21z"/><circle class="eye" cx="41" cy="32" r="3"/>${base}`,
-  b: `<path d="M35 77c1-8 6-12 7-20h16c1 8 6 12 7 20z"/><path d="M50 18c13 10 19 19 19 27 0 7-6 12-19 12s-19-5-19-12c0-8 6-17 19-27z"/><circle cx="50" cy="14" r="5"/><path class="cut" d="M50 30v16M42 38h16"/>${base}`,
-  q: `<path d="M32 77l-15-44 17 15 4-26 12 23 12-23 4 26 17-15-15 44z"/><circle cx="16" cy="29" r="5"/><circle cx="37" cy="18" r="5"/><circle cx="63" cy="18" r="5"/><circle cx="84" cy="29" r="5"/>${base}`,
-  k: `<path d="M34 77c-13-12-19-22-14-31 6-9 21-7 30 4 9-11 24-13 30-4 5 9-1 19-14 31z"/><path d="M46 42V26h-9v-8h9V9h8v9h9v8h-9v16z"/>${base}`,
+  p: `<path d="M41 58h18c1 10 8 15 11 21H30c3-6 10-11 11-21z"/><path d="M34 52h32v7H34z"/><circle cx="50" cy="40" r="13.5"/>${base}`,
+  r: `<path d="M33 40h34l4 39H29z"/><path d="M22 12h14v9h8v-9h12v9h8v-9h14v21l-9 9H31l-9-9z"/><path class="cut" d="M35 42h30M33 68h34"/>${base}`,
+  n: `<path d="M28 79c-1-16 17-21 18-34-6 5-12 5-17 11-4 6-12 4-14-3-1-5 1-8 4-12l14-21 1-14 13 9c23 2 36 21 34 45 0 8-1 14-3 19z"/><path class="cut" d="M58 24c11 7 16 20 14 38"/><circle class="eye" cx="38" cy="32" r="4"/>${base}`,
+  b: `<path d="M40 66h20c1 6 5 9 9 13H31c4-4 8-7 9-13z"/><path d="M50 16c15 11 22 21 22 31 0 8-5 13-9 15H37c-4-2-9-7-9-15 0-10 7-20 22-31z"/><path d="M33 61h34v7H33z"/><circle cx="50" cy="11" r="6"/><path class="cut" d="M59 27L48 45"/>${base}`,
+  q: `<path d="M27 79L11 33l19 17 5-32 15 28 15-28 5 32 19-17-16 46z"/><circle cx="11" cy="29" r="6"/><circle cx="35" cy="14" r="6"/><circle cx="65" cy="14" r="6"/><circle cx="89" cy="29" r="6"/><path class="cut" d="M28 67q22-6 44 0"/>${base}`,
+  k: `<path d="M31 79C13 66 9 53 16 44c8-10 26-9 34 5 8-14 26-15 34-5 7 9 3 22-15 35z"/><path d="M45 5h10v9h10v9H55v14H45V23H35v-9h10z"/><path class="cut" d="M31 69q19-6 38 0M50 51v13"/>${base}`,
 }
 export const names = { p: 'peão', r: 'torre', n: 'cavalo', b: 'bispo', q: 'dama', k: 'rei' }
 export const svg = (type, color) =>
-  `<svg class="piece ${color}" viewBox="0 0 100 100" aria-hidden="true">${shapes[type]}</svg>`
+  `<svg class="piece ${color}" viewBox="0 0 100 100" fill="url(#g${color})" aria-hidden="true">${shapes[type]}</svg>`

@@ -11,7 +11,7 @@ await build({
   entryPoints: ['src/app.js', 'src/worker.js'], outdir: 'dist', bundle: true, minify: true,
   format: 'iife', target: ['safari16', 'chrome110'], legalComments: 'none',
 })
-const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150"><path fill="#dfe6d3" d="M0 0h150v150H0z"/><path fill="#55896f" d="M75 0h75v75H75zM0 75h75v75H0z"/><g transform="translate(25 22)" fill="#f6bd3f" stroke="#16302b" stroke-width="4" stroke-linejoin="round">${svg('n', 'w').replace(/<\/?svg[^>]*>/g, '')}</g></svg>`
+const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150"><path d="M0 0h150v150H0z"/><g transform="translate(25 25)" fill="#fff">${svg('n', 'w').replace(/<\/?svg[^>]*>/g, '').replace('class="cut"', 'fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"').replace('class="eye"', 'fill="#000"')}</g></svg>`
 for (const s of [180, 192, 512]) await writeFile(`dist/icon-${s}.png`, new Resvg(icon, { fitTo: { mode: 'width', value: s } }).render().asPng())
 // A versão do cache muda sozinha quando qualquer arquivo muda.
 const hash = createHash('sha256')
