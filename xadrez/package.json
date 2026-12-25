@@ -1,0 +1,17 @@
+{
+  "name": "xadrez",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && node test/server.mjs",
+    "test": "node --test test/core.test.mjs test/rooms.test.mjs",
+    "e2e": "node build.mjs && node test/e2e.cjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "5.2.10",
+    "chess.js": "1.4.0",
+    "esbuild": "0.25.10"
+  }
+}

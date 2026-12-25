@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Xadrez</title>
+<meta name="description" content="Jogue xadrez com um amigo por link, contra o computador ou no mesmo celular.">
+<meta name="theme-color" content="#16302b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Xadrez">
+<meta property="og:title" content="Bora uma partida de xadrez?">
+<meta property="og:description" content="Toque para entrar na sala e jogar.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main id="home" class="screen" hidden>
+  <header class="hero"><div class="hero-pieces" aria-hidden="true"></div><h1>Xadrez</h1></header>
+  <button id="resume" class="row resume" hidden></button>
+  <label class="field">Seu nome<input id="name" maxlength="20" autocomplete="nickname" placeholder="Como seu amigo vai te ver"></label>
+  <button id="create" class="btn primary">Criar sala e convidar</button>
+  <form id="join" class="join">
+    <input id="code" aria-label="Código da sala" placeholder="Código da sala" maxlength="6" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+    <button class="btn">Entrar</button>
+  </form>
+  <div class="pair">
+    <button id="vs-ai" class="btn">Contra o computador</button>
+    <button id="vs-local" class="btn">Dois no mesmo celular</button>
+  </div>
+  <p id="install" class="hint" hidden>Para instalar no iPhone: abra no Safari, toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>.</p>
+</main>
+
+<main id="lobby" class="screen" hidden>
+  <button class="back" data-home>Voltar ao início</button>
+  <h2 id="lobby-title"></h2>
+  <p id="lobby-info" class="hint"></p>
+  <output id="lobby-code"></output>
+  <button id="share" class="btn primary">Enviar convite</button>
+  <button id="copy" class="btn">Copiar link</button>
+  <button id="enter" class="btn primary">Entrar na sala</button>
+  <button id="start" class="btn primary">Começar partida</button>
+  <p id="lobby-status" class="status" role="status"></p>
+</main>
+
+<main id="game" class="screen" hidden>
+  <header class="bar">
+    <button class="back" data-home>Início</button>
+    <span id="score"></span>
+    <span class="tools">
+      <button id="sound" class="back"></button>
+      <button id="flip" class="back">Girar</button>
+    </span>
+  </header>
+  <section class="player" id="top"><i class="dot"></i><b></b><span class="taken"></span><time></time></section>
+  <div id="board" role="group" aria-label="Tabuleiro"></div>
+  <section class="player" id="bottom"><i class="dot"></i><b></b><span class="taken"></span><time></time></section>
+  <p id="status" class="status" role="status"></p>
+  <div id="actions" class="actions"></div>
+  <nav class="moves">
+    <button id="prev" aria-label="Lance anterior">‹</button>
+    <ol id="list"></ol>
+    <button id="next" aria-label="Próximo lance">›</button>
+  </nav>
+</main>
+
+<dialog id="ask"><h2></h2><p></p><div class="choices"></div></dialog>
+<dialog id="setup"><form method="dialog">
+  <h2>Nova partida</h2>
+  <fieldset id="f-level"><legend>Nível</legend></fieldset>
+  <fieldset id="f-color"><legend>Suas peças</legend></fieldset>
+  <fieldset id="f-tc"><legend>Tempo por jogador</legend></fieldset>
+  <button class="btn primary" value="ok">Jogar</button>
+  <button class="btn quiet" value="">Cancelar</button>
+</form></dialog>
+<div id="toast" role="alert" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
